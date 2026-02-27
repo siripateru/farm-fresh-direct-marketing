@@ -1,0 +1,99 @@
+{% extends 'store/base.html' %}
+{% block title %}Home - FarmFresh Direct Marketing{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center py-5 bg-success text-white rounded mb-5 shadow-sm">
+    <h1 class="display-4 fw-bold">Fresh from Farm to Your Table</h1>
+    <p class="lead">Support local farmers and get the freshest produce delivered to your doorstep.</p>
+    {% if not user.is_authenticated %}
+    <a href="{% url 'customer_register' %}" class="btn btn-light btn-lg mt-3 fw-bold">Start Shopping</a>
+    {% endif %}
+</div>
+
+<div class="row mb-5">
+    <!-- Search and Filter Sidebar -->
+    <div class="col-lg-3">
+        <div class="card p-4 shadow-sm mb-4">
+            <h5 class="fw-bold mb-3">Search Products</h5>
+            <form action="{% url 'index' %}" method="get" class="mb-4">
+                <div class="input-group">
+                    <input type="text" name="q" class="form-control" placeholder="Search..."
+                        value="{{ query|default:'' }}">
+                    <button class="btn btn-success" type="submit"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+
+            <h5 class="fw-bold mb-3">Categories</h5>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'index' %}"
+                    class="list-group-item list-group-item-action {% if not category_slug %}active{% endif %}">
+                    All Categories
+                </a>
+                {% for category in categories %}
+                <a href="{% url 'index' %}?category={{ category.slug }}"
+                    class="list-group-item list-group-item-action {% if category_slug == category.slug %}active{% endif %}">
+                    {{ category.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0">
+                {% if category_slug %}
+                {{ category_slug|title }} Produce
+                {% elif query %}
+                Search results for "{{ query }}"
+                {% else %}
+                Available Produce
+                {% endif %}
+            </h2>
+            <span class="text-muted">{{ products|length }} items found</span>
+        </div>
+
+        <div class="row">
+            {% for product in products %}
+            <div class="col-md-6 col-xl-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm overflow-hidden">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}"
+                        style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-light text-center py-5" style="height: 200px;">
+                        <i class="fas fa-image fa-3x text-muted mt-4"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title fw-bold mb-0">{{ product.name }}</h5>
+                            <span class="badge bg-light text-success border border-success small">{{
+                                product.category.name }}</span>
+                        </div>
+                        <p class="text-muted small text-truncate">{{ product.description }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="text-success fw-bold fs-5">₹{{ product.price }} / {{ product.unit }}</span>
+                            <span class="text-muted small">{{ product.stock_quantity }} in stock</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-top-0 pb-3 p-3">
+                        <a href="{% url 'cart_add' product.id %}" class="btn btn-primary w-100 py-2 shadow-sm">
+                            <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5 bg-light rounded shadow-sm">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h3>No produce found</h3>
+                <p class="text-muted">Try adjusting your search or filters.</p>
+                <a href="{% url 'index' %}" class="btn btn-success mt-2">View All Products</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

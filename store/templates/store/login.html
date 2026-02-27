@@ -1,0 +1,22 @@
+{% extends 'store/base.html' %}
+{% block title %}Login - FarmFresh{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h2 class="text-center mb-4">Login</h2>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary w-100 mt-3">Login</button>
+            </form>
+            <div class="text-center mt-3">
+                <p>Don't have an account? <br>
+                    Register as <a href="{% url 'customer_register' %}">Customer</a> or <a
+                        href="{% url 'farmer_register' %}">Farmer</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

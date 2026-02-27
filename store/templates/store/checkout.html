@@ -1,0 +1,47 @@
+{% extends 'store/base.html' %}
+{% block title %}Checkout - FarmFresh{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <h2 class="fw-bold"><i class="fas fa-cash-register me-2"></i>Checkout</h2>
+        <hr>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card p-4 mb-4">
+            <h4 class="fw-bold mb-4">Delivery Information</h4>
+            <form method="post" id="checkout-form">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="address" class="form-label">Shipping Address</label>
+                    <textarea class="form-control" id="address" name="address" rows="3"
+                        required>{{ user.address }}</textarea>
+                </div>
+                <div class="mt-4">
+                    <p class="text-muted small"><i class="fas fa-info-circle me-1"></i> Payment will be handled upon
+                        delivery for this capstone project demo.</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h4 class="fw-bold mb-4">Order Summary</h4>
+            {% for item in cart %}
+            <div class="d-flex justify-content-between mb-2">
+                <span class="small">{{ item.quantity }} x {{ item.product.name }}</span>
+                <span class="small">₹{{ item.total_price }}</span>
+            </div>
+            {% endfor %}
+            <hr>
+            <div class="d-flex justify-content-between mb-4">
+                <span class="fw-bold fs-5">Total</span>
+                <span class="fw-bold fs-5 text-success">₹{{ cart.get_total_price }}</span>
+            </div>
+            <button type="submit" form="checkout-form" class="btn btn-success btn-lg w-100">Place Order</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
